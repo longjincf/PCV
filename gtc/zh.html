@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GapToCUDA · 研究时间线</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f8;color:#162d40;font:16px/1.6 system-ui,"PingFang SC",sans-serif}
+.wrap{width:min(1080px,91%);margin:auto}
+header{background:#0d2132;color:white;overflow:hidden}
+nav,.tools,footer,.controls{display:flex;align-items:center;gap:14px}
+nav{height:68px;border-bottom:1px solid #ffffff25}
+a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer}
+a:hover{text-decoration:underline}
+nav a{font-size:14px}
+.lang{border:1px solid #8bdece;padding:4px 12px;border-radius:8px;color:#96f1db}
+.brand{font-size:21px;font-weight:670;letter-spacing:-.5px;margin-right:auto}
+.brand:before{content:"◈";color:#6ce8c7;margin-right:8px}
+.hero{position:relative;padding:55px 0 68px;isolation:isolate}
+#terrain{position:absolute;bottom:0;right:-6%;width:65%;z-index:-1}
+small,time{font:600 12px/1.6 Menlo,monospace;letter-spacing:1.1px;color:#007861}
+small{color:#72e4c7}
+h1{font-size:clamp(35px,4.4vw,52px);line-height:1.1;letter-spacing:-1px;margin:14px 0}
+p{margin:0}
+.hero p{color:#cbdae4;max-width:46%}
+.tools,footer{justify-content:space-between;padding:24px 0}
+h2{font-size:20px;margin:0}
+button,.pcv{background:white;border:1px solid #d6e2e6;border-radius:9px;padding:6px 13px;font-size:14px}
+.controls{gap:7px}
+button:hover{border-color:#00836b}
+#play,.pcv{background:#00745f;color:white;border-color:#00745f}
+#rail{display:flex;gap:16px;overflow:auto;scrollbar-width:none;padding:3px 0 18px;cursor:grab;touch-action:pan-y;user-select:none}
+#rail:active{cursor:grabbing}
+article{position:relative;flex:0 0 calc((100% - 32px)/3);border:1px solid #dbe6ea;border-radius:16px;background:white;padding:24px;min-width:0}
+article.active{border-color:#169b83;box-shadow:0 5px 14px #1d765315}
+article:before{content:"";display:block;height:4px;border-radius:8px;width:40px;margin-bottom:24px;background:#cfdfdf}
+article.active:before{background:#00836b}
+h3{margin:8px 0;font-size:21px;line-height:1.35}
+article p,footer{color:#506477;font-size:14px}
+input{width:100%;accent-color:#00745f;margin:6px 0 18px;cursor:pointer}
+footer{border-top:1px solid #dbe6ea}
+footer b{display:block;color:#163349;font-size:17px}.pcv{white-space:nowrap}
+@media(max-width:850px){article{flex-basis:calc(50% - 8px)}.hero{padding:35px 0 50px}}
+@media(max-width:640px){.hero{padding:28px 0 105px}.hero p{max-width:100%}#terrain{width:81%;right:-14%;max-height:124px}article{flex-basis:86%;padding:18px}h2{font-size:16px}nav{gap:10px}.brand{font-size:17px}button,.pcv,.lang{padding:6px 9px;font-size:13px}.tools{gap:4px}footer{align-items:start;flex-wrap:wrap}}
+</style>
+<header><div class="wrap">
+<nav><div class="brand">GapToCUDA</div><a href="../zh.html">← PCV</a><a class="lang" href="index.html" lang="en">English</a></nav>
+<div class="hero"><svg id="terrain" viewBox="0 0 710 265" aria-hidden="true"></svg>
+<small>公开概览 &nbsp; / &nbsp; 2026</small>
+<h1>研究时间线</h1>
+<p>开发者如何核验不同后端上的大模型推理行为？</p>
+</div></div></header>
+<main class="wrap">
+<div class="tools"><h2>研究阶段</h2><div class="controls"><button id="prev" aria-label="上一阶段">←</button><button id="play">▶ 播放</button><button id="next" aria-label="下一阶段">→</button></div></div>
+<div id="rail" aria-label="研究阶段">
+<article><time>九月</time><h3>建立基线</h3><p>确定共同工作负载，梳理比较推理行为所需的运行条件。</p></article>
+<article><time>十月</time><h3>跨后端对照</h3><p>研究后端配置和硬件选择对测试解读的影响。</p></article>
+<article><time>十一月</time><h3>审视用例覆盖</h3><p>梳理如何确认请求的测试用例是否实际执行。</p></article>
+<article><time>十一月</time><h3>追踪设备放置</h3><p>考察哪些记录可以将计算过程与预期设备对应起来。</p></article>
+<article><time>十二月</time><h3>研究数值行为</h3><p>分别考察单个算子的数值行为与模型层面的表现。</p></article>
+<article><time>十二月</time><h3>整理核验依据</h3><p>梳理测试请求、执行记录和验收条件之间的关系。</p></article>
+</div>
+<input id="seek" type="range" min="0" max="1000" value="0" aria-label="时间线位置">
+<footer><div><b>衍生项目</b>GapToCUDA-Plus &nbsp; · &nbsp; GapToCUDA-LoRA</div><a class="pcv" href="../zh.html">PCV ↗</a></footer></main>
+<script>
+const $=s=>document.querySelector(s);
+function terrain(){
+ let svg='<defs><linearGradient id="sea"><stop stop-color="#0d2132"/><stop offset=".24" stop-color="#0d2132" stop-opacity="0"/><stop offset=".87" stop-color="#0d2132" stop-opacity="0"/><stop offset="1" stop-color="#0d2132"/></linearGradient><linearGradient id="land" x2="0" y2="1"><stop stop-color="#216c70"/><stop offset="1" stop-color="#0e2638"/></linearGradient></defs>';
+ const path=(pts,color,width=1,more='')=>'<path d="M'+pts.join(' L')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+more+'/>';
+ for(let i=0;i<710;i+=30)for(let j=20;j<255;j+=30)svg+='<circle fill="#81ccce" opacity=".22" cx="'+i+'" cy="'+j+'" r=".85"/>';
+ const p=(x,z)=>{const g=(a,b,u,v)=>Math.exp(-(((x-a)/u)**2+((z-b)/v)**2));
+ return [x,163+z*3.1-81*g(247,5,69,12)-144*g(475,6,86,14)-84*g(650,7,78,11)-62*g(359,20,72,12)-45*g(566,26,60,12)+6*Math.sin(x/31+z/6)+4*Math.cos(x/16-z/5)]};
+ const point=(x,z)=>p(x,z).map(t=>t.toFixed(1)).join(',');
+ for(let z=-10;z<=40;z++){
+ let row=Array.from({length:91},(_,i)=>point(i*8,z));
+ svg+='<path fill="url(#land)" d="M'+row.join(' L')+' V310 H0 Z"/>'+path(row,'#65dcce',.75,'opacity="'+(z<0?.22:.67)+'"');
+ for(let i=0;i<91;i++)svg+=path([row[i],point(i*8,z+1)],'#7de9d4',.6,'opacity=".47"');
+ }
+ const route=[ [104,21],[189,14],[247,5],[315,12],[361,19],[416,12],[475,6]];
+ let track=[];
+ route.slice(1).forEach(([x,z],i)=>{let [a,b]=route[i];for(let k=0;k<=15;k++)track.push(point(a+(x-a)*k/15,b+(z-b)*k/15))});
+ svg+=path(track,'#ffe4a0',2.5);
+ for(let [x,z] of route){let y=p(x,z)[1];svg+='<circle cx="'+x+'" cy="'+y+'" r="5" stroke="#102a3c" stroke-width="2" fill="#ffd387"/>'}
+ let peak=p(475,6)[1];
+ svg+='<path d="M475 '+peak+'v-28" stroke="#ffd387" stroke-width="2"/><path d="M476 '+(peak-28)+'l24 6-24 7Z" fill="#ffd387"/><rect width="724" height="270" fill="url(#sea)"/>';
+ $('#terrain').innerHTML=svg
+}
+terrain();
+const rail=$('#rail'),seek=$('#seek'),play=$('#play');
+const end=()=>rail.scrollWidth-rail.clientWidth;
+const width=()=>rail.firstElementChild.offsetWidth+16;
+let raf=0,last=0,x=0,drag=null;
+function update(){
+ const pos=rail.scrollLeft;
+ seek.value=1000*pos/Math.max(1,end());
+ for(const el of rail.children){
+   const start=el.offsetLeft-rail.firstElementChild.offsetLeft;
+   el.classList.toggle('active',start+el.offsetWidth/2>=pos&&start+el.offsetWidth/2<=pos+rail.clientWidth);
+ }
+}
+function stop(){
+ cancelAnimationFrame(raf);raf=0;
+ play.textContent='▶ 播放';
+}
+function step(now){
+ x+=Math.min(80,now-last)*width()/3800;last=now;rail.scrollLeft=x;
+ if(x>=end()){stop();return}
+ raf=requestAnimationFrame(step);
+}
+play.onclick=()=>{
+ if(raf){stop();return}
+ x=rail.scrollLeft>=end()-1?0:rail.scrollLeft;
+ play.textContent='Ⅱ 暂停';last=performance.now();raf=requestAnimationFrame(step);
+};
+function go(dir){
+ stop();rail.scrollBy({left:dir*width(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+seek.oninput=()=>{stop();rail.scrollLeft=end()*seek.value/1000};
+rail.onpointerdown=e=>{stop();rail.setPointerCapture(e.pointerId);drag=rail.scrollLeft+e.clientX};
+rail.onpointermove=e=>{if(drag!==null)rail.scrollLeft=drag-e.clientX};
+rail.onlostpointercapture=()=>drag=null;
+rail.onwheel=stop;rail.onscroll=update;
+document.onvisibilitychange=stop;window.onresize=update;
+update();
+</script></html>
