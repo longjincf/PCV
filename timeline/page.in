@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="[[en|zh-CN]]">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCV · [[Per-Case Verification|逐项核验时间线]]</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162d40;--green:#006d5c;--line:#dce6e8;--muted:#52677a;--navy:#0b2234;--a:#56d4b8;--b:#f9c372;--c:#ff806f}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.75 system-ui,"PingFang SC",sans-serif}
+header{background:radial-gradient(ellipse at 80% 65%,#163c50,var(--navy) 65%);color:white}
+.wrap{width:min(1080px,92%);margin:auto}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button{padding:0;background:none;border:0}
+nav,.head,.tabs,.row,.legend,.links,footer,.stat,.filters,.top{display:flex;align-items:center;gap:16px}
+nav,.head,.row,.stat,footer,.top{justify-content:space-between}
+nav{height:68px;border-bottom:1px solid #ffffff26;font-size:14px}
+.brand{font:bold 22px system-ui;display:flex;align-items:center;gap:10px}
+.brand:before{content:"";background:var(--a);height:19px;width:19px;display:block;clip-path:polygon(0 48%,15% 32%,38% 56%,85% 8%,100% 23%,38% 88%)}
+nav a:first-of-type{margin-left:auto}
+.head{padding:48px 0 55px;gap:45px}
+small,time,.counter,code,th{font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.5px}
+small{color:var(--a);letter-spacing:1.6px}
+h1{font-size:clamp(30px,4.2vw,50px);line-height:1.2;margin:14px 0}
+p{margin:0;color:var(--muted)}
+header p{color:#c4d7e4}
+.head>div{flex:1}
+.stat{margin-top:26px;max-width:410px}
+.stat b{display:block;font-size:27px;line-height:1.3;color:white;font-variant-numeric:tabular-nums}
+.stat button{color:#bad1dd;text-align:left;font-size:13px}
+.stat button:hover b{color:var(--a)}
+.matrix{padding:18px 23px;border:1px solid #ffffff24;border-radius:16px;background:#061a2666}
+.legend{font-size:12px;justify-content:space-between;color:#e3edf1;gap:6px}
+.legend button:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--a);border-radius:2px}
+.legend button:nth-child(2):before{background:var(--b)}
+.legend button:nth-child(3):before{background:var(--c)}
+#dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:12px 0}
+#dots button{background:var(--a);aspect-ratio:1;border-radius:3px}
+#dots button[data-group="pending"]{background:var(--b)}
+#dots button[data-group="pass"]{background:var(--c)}
+#dots button:hover,#dots button:focus-visible{outline:2px solid white;outline-offset:1px}
+#readout{font-size:13px;color:#d2e6ec}
+.tabs{gap:30px;height:70px;border-bottom:1px solid var(--line);margin-bottom:30px;position:sticky;top:0;z-index:1;background:#f4f7f8f7}
+.tabs button{height:100%;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:42px}
+aside{align-self:start;position:sticky;top:96px}
+aside a{display:block;padding:10px 12px;color:var(--muted);border-radius:7px}
+aside a:hover,aside a.active{background:#deefe9;color:var(--green);text-decoration:none}
+aside p{font-size:13px;margin-top:20px;border-top:1px solid var(--line);padding:17px 10px}
+h2{font-size:22px;margin:0 0 12px;scroll-margin-top:92px}
+h3{font-size:18px;margin:0}
+article,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:20px 24px;min-width:0}
+.event{position:relative;padding:0 0 16px 26px;border-left:1px solid #bfced4;margin-left:6px}
+.event:before{content:"";width:10px;height:10px;background:var(--green);border-radius:50%;position:absolute;left:-7px;top:29px;border:2px solid white;box-shadow:0 0 0 4px #f4f7f8}
+.event+h2{margin-top:18px}
+article p{font-size:14px;margin-top:7px}
+time,.counter,.links{color:var(--green)}
+time{font-size:12px;white-space:nowrap;border-radius:5px;background:#e3f4ee;padding:3px 9px}
+.links{font-size:13px;gap:14px;flex-wrap:wrap;margin-top:12px}
+.links button:hover{text-decoration:underline}
+.panel p{font-size:14px;margin-bottom:18px}
+.filters{gap:6px;flex-wrap:wrap;margin:15px 0}
+.filters button{padding:5px 13px;background:#edf2f4;border-radius:20px;font-size:14px}
+.filters button[aria-pressed=true],.filters button:hover{background:var(--green);color:white}
+.scroll{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font:13px/1.6 ui-monospace,Menlo,monospace;white-space:nowrap}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:#e7eff2}
+tr[data-mark="pass"]{background:#ffebe6}
+tr[data-mark="pending"]{background:#fff4db}
+tr:hover{background:#e2f4f0}
+.counter{margin-bottom:10px;display:block}
+footer{margin-top:42px;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:830px){
+.head{flex-direction:column;align-items:stretch;gap:26px;padding:30px 0}
+.layout{display:block}aside{position:static;margin-bottom:14px}aside a{display:inline-block;padding:4px 10px}aside p{margin:6px 0;padding:8px 0}
+.matrix{max-width:510px}.tabs{margin-bottom:18px;height:58px}
+}
+@media(max-width:520px){
+nav,footer{font-size:12px;gap:9px}.brand{font-size:18px;gap:5px}.stat b{font-size:23px}
+.matrix{padding:14px}#dots{gap:3px}.legend{flex-wrap:wrap;font-size:11px}
+.tabs{justify-content:space-between;gap:4px;font-size:14px}
+.event{padding-left:15px}article,.panel{padding:15px}.row{align-items:start;flex-direction:column-reverse;gap:6px}h3{font-size:17px}
+aside a{font-size:13px;padding:4px 7px}.links{gap:9px}
+}
+.lang{padding:4px 10px;border:1px solid #83dbc8;border-radius:7px;color:#b8fce9;white-space:nowrap}
+nav{gap:14px}.head>div{min-width:0}h1{font-size:clamp(30px,4vw,46px)}
+.stat{align-items:start}.stat button{flex:1}
+@media(max-width:830px){.head>div{width:100%}.stat{max-width:100%}}
+@media(max-width:520px){nav{gap:8px}.lang{padding:3px 6px}.tabs{gap:6px;font-size:12px}.stat{gap:8px}.stat button{font-size:12px}.legend{font-size:11px}.brand{font-size:16px}.brand:before{width:14px}.head{padding-top:20px}}
+@media(max-width:370px){nav{font-size:11px}.tabs{font-size:11px;gap:3px}.brand{gap:2px}}
+</style>
+<header><div class="wrap">
+<nav><span class="brand">PCV</span><a href="gtc/[[index|zh]].html" id="back">← GapToCUDA</a><a href="https://github.com/longjincf/PCV/tree/v1.0" target="_blank" rel="noopener">GitHub ↗</a><a class="lang" id="lang" href="[[zh|index]].html" lang="[[zh-CN|en]]">[[中文|English]]</a></nav>
+<div class="head"><div>
+<small>PER-CASE VERIFICATION &nbsp; / &nbsp; V1.0</small>
+<h1>[[Per-Case Verification|逐项核验时间线]]</h1>
+<p>[[Which checks change a release decision?|从原生日志到工件核对，哪些证据改变了放行决定？]]</p>
+<div class="stat"><button data-show="all"><b>120</b>[[Packages|归档包]]</button><button data-show="changed"><b>12</b>[[Verdict changes|裁决变化]]</button><button data-show="pass"><b>4</b>[[Pass to reject|放行转为拒绝]]</button></div></div>
+<div class="matrix"><div class="legend"><button data-show="same">[[Agree 108|同判 108]]</button><button data-show="pending">[[Uncertain → Reject 8|待定 → 拒绝 8]]</button><button data-show="pass">[[Pass → Reject 4|通过 → 拒绝 4]]</button></div><div id="dots"></div><div id="readout" aria-live="polite">B2 → PCV · [[Select a square to inspect a package|每格一包，点击查看对应记录]]</div></div>
+</div></div></header>
+<main class="wrap">
+<div class="tabs"><button>[[Timeline|子实验时间线]]</button><button>[[Verdicts|裁决对照]]</button><button>[[Measurements|测量数据]]</button><button>[[Reproduce|复算材料]]</button></div>
+<section class="layout">
+<aside><a href="#origin">[[Study design|研究设计]]</a><a href="#review">[[Evidence review|证据复核]]</a><a href="#release">[[Release|版本发布]]</a><p>[[The study stages follow the research workflow. Only the release carries a repository date.|按研究流程展示各阶段。仅发布节点使用仓库日期。]]</p></aside>
+<div>
+<h2 id="origin">[[Study design|研究设计]]</h2>
+<div class="event"><article><h3>[[Define the acceptance checks|定义验收条件]]</h3><p>[[Per-Case Verification (PCV) compares the requested test with the recorded case, device placement and numerical outcome. Only a pass permits automatic release.|逐项核验协议（PCV）对照测试请求，核对实际用例、设备放置和数值结果。只有通过才可自动放行。]]</p></article></div>
+<div class="event"><article><h3>[[Compare unmodified and controlled packages|对照原样包与受控挑战包]]</h3><p>[[The E8 batch groups original runs with challenges involving execution, missing files and identity conflicts. A4 contains holdout runs. Related packages share a parent within each batch.|E8 包括原样运行与执行、文件缺失、身份冲突三类受控挑战。A4 包含留出运行。同批次中，共享父模板的包相互关联。]]</p>
+<div class="links"><button data-show="E8">[[Explore E8|查看 E8]] →</button><button data-show="A4">[[Explore A4|查看 A4]] →</button></div></article></div>
+<h2 id="review">[[Evidence review|证据复核]]</h2>
+<div class="event"><article><h3>[[Replay the two additional checks|回放两条附加检查]]</h3><p>[[Start from the strict native verdict B2. Reject a package if a listed file is missing or the executable digest conflicts with its binding record. Compare this replay with the archived PCV verdict P0.|从严格原生裁决 B2 出发。清单文件缺失或可执行文件摘要与绑定记录冲突时拒绝该包。将回放所得的裁决与原始 PCV 裁决 P0 逐条比较。]]</p><div class="links"><button data-show="changed">[[Inspect changed verdicts|查看变化的裁决]] →</button></div></article></div>
+<div class="event"><article><h3>[[Review the measurements|复核测量记录]]</h3><p>[[Inspect the paired logging times, loss differences and kernel activity totals used in the offline checks.|检查离线复算所用的配对计时、损失差值和内核活动计数。]]</p><div class="links"><button data-table="timing">[[Timing|计时]] →</button><button data-table="loss">[[Loss|损失]] →</button><button data-table="trace-counts">[[Traces|轨迹]] →</button></div></article></div>
+<h2 id="release">[[Release|版本发布]]</h2>
+<div class="event"><article><div class="row"><h3>[[PCV v1.0 public archive|PCV v1.0 公开归档]]</h3><time>2026-12-15 · d7bd2dd</time></div>
+<p>[[The first release includes five CSV files, a verification script, a README and checksums. All checks run offline with the Python standard library.|五份 CSV、复算脚本、说明与校验清单随首次提交公开。使用 Python 标准库即可离线核对，无需 GPU 或私有日志。]]</p>
+<div class="links"><button id="files">[[Open materials|查看复算材料]] →</button><a target="_blank" rel="noopener" href="https://github.com/longjincf/PCV/commit/d7bd2dd57bc1d9fa03a5fe3140fb59d3422b1e6c">[[Original commit|原始提交]] ↗</a></div></article></div>
+</div></section>
+<section class="panel" hidden><h2>[[Verdicts|裁决对照]]</h2><p>[[Only PASS permits release. The page reconstructs G from B2, missing files and digest conflicts. G+ is the archived audit verdict. P0 is the original PCV verdict. Row numbers match verdicts.csv.|只有 PASS 可放行。G 由 B2、缺件数和摘要冲突标记现场复算。G+ 为归档值，P0 为原始 PCV 裁决。行号对应 verdicts.csv 数据行。]]</p>
+<div class="filters" id="groups"></div><span id="summary" class="counter"></span><div class="scroll" id="verdicts"></div></section>
+<section class="panel" hidden><h2>[[Measurements|测量数据]]</h2><div class="filters" id="sets"><button data-table="timing">[[Paired timing|配对计时]]</button><button data-table="loss">[[Loss by chunk|逐块损失]]</button><button data-table="trace-counts">[[Kernel activity|内核活动]]</button></div><p id="explain"></p><div id="measures" class="scroll"></div></section>
+<section class="panel" hidden><h2>[[Reproduce|复算材料]] · v1.0</h2><p>[[From the PCV repository root, use Python 3.8 or later to run|在 PCV 仓库根目录用 Python 3.8 或更高版本运行]] <code>python3 check.py</code>[[. Keep the original row order. The links below point to the archived release.|。保持各表原有行序。以下链接指向固定版本。]]</p><div id="sources"></div><p>[[The extracts support verdict counts, audit flags, timings and loss point estimates. They cannot recreate original runs, independent assessments or confidence intervals.|可核对裁决计数、记录标记、计时和损失点估计。公开材料无法重建原始运行、独立参考判读或置信区间。]]</p></section>
+<footer>PCV &nbsp; / &nbsp; v1.0 · 2026.12.15 <a href="#">[[Back to top|返回顶部]] ↑</a></footer></main>
+<script>
+const data=/*TABLES*/;
+const $=x=>document.querySelector(x), all=x=>[...document.querySelectorAll(x)];
+const records=data.verdicts.map((r,i)=>{
+ const a=data.audit[i],g=+a.missing_listed_files||+a.executable_digest_conflict?'REJECT':r.B2;
+ if(+a.row!==i+1||g!==r.G)throw Error('Audit mismatch '+(i+1));
+ return {...r,...a,g,mark:r.B2===r.P0?'same':r.B2==='PASS'?'pass':'pending'};
+});
+let active=0,filter='all',dataset='timing';
+function tab(n){
+ active=n;
+ all('section').forEach((s,i)=>s.hidden=n!==i);
+ all('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
+ window.scrollTo(0,$('header').offsetHeight);
+}
+const groups={all:'[[All|全部]]',changed:'[[Verdict changes|裁决变化]]',pass:'[[Pass to reject|通过转拒绝]]',pending:'[[Uncertain to reject|待定转拒绝]]',same:'[[Agreement|同判]]',E8:'E8',A4:'A4'};
+$('#groups').innerHTML=Object.entries(groups).map(([k,v])=>'<button data-show="'+k+'">'+v+'</button>').join('');
+function table(el,labels,rows){
+ el.innerHTML='<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([mark,...values])=>'<tr data-mark="'+mark+'">'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ el.scrollTop=el.scrollLeft=0;
+}
+function show(key){
+ filter=key;
+ const list=records.filter(r=>key==='all'||key===r.mark||key===r.batch||key===r.row||(key==='changed'&&r.mark!=='same'));
+ $('#summary').textContent='[[Replayed G agrees with P0 in |复算 G 与 P0 同判 ]]'+list.filter(r=>r.g===r.P0).length+' / '+list.length+'[[ packages| 包]]';
+ all('#groups button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===key));
+ table($('#verdicts'),['[[Row|行]]','[[Batch|批次]]','[[Group|分组]]','[[Parent|模板]]','B2','P0','G','G+','[[Missing|缺件]]','[[Conflict|冲突]]'],list.map(r=>[r.mark,r.row,r.batch,r.group,r.parent,r.B2,r.P0,r.g,r.Gplus_archive,r.missing_listed_files,r.executable_digest_conflict]));
+ tab(1);
+}
+for(const r of records){
+ const b=document.createElement('button');
+ b.dataset.group=r.mark;b.dataset.show=r.row;
+ const label='#'+r.row+' · '+r.batch+' / '+r.group+' · '+r.B2+' → '+r.P0;
+ b.setAttribute('aria-label',label);b.onmouseenter=b.onfocus=()=>$('#readout').textContent=label;
+ $('#dots').append(b);
+}
+function measure(key){
+ dataset=key;
+ all('#sets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.table===key));
+ $('#explain').textContent={timing:'[[A uses quiet logging with B2. B uses detailed logging with PCV. The difference includes the cost of collecting additional evidence.|A 为安静日志与 B2，B 为详细日志与 PCV。两臂可见信息不同，差值包含采集成本。]]',loss:'[[Each chunk contains 255 scored tokens, for 51,000 in total. The last column gives the difference in mean negative log likelihood, build B minus A.|每块 255 个计分 token，共 51,000 个。第三列为构建 B 减 A 的平均负对数似然差。]]','trace-counts':'[[Recorded activity counts by process and offload configuration.|按卸载配置列出各进程记录的活动数。]]'}[key];
+ const rows=data[key];
+ table($('#measures'),Object.keys(rows[0]),rows.map(r=>['',...Object.values(r)]));
+ tab(2)
+}
+$('#sources').innerHTML=['README.md','SHA256SUMS','check.py',...Object.keys(data).map(k=>k+'.csv')].map(x=>'<p><a target="_blank" rel="noopener" href="https://github.com/longjincf/PCV/blob/v1.0/'+x+'">'+x+' ↗</a></p>').join('');
+all('.tabs button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===0);b.onclick=()=>i===1?show('all'):i===2?measure('timing'):tab(i)});
+$('#files').onclick=()=>tab(3);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.show)show(b.dataset.show);
+ if(b.dataset.table)measure(b.dataset.table);
+});
+all('aside a').forEach(a=>a.onclick=()=>all('aside a').forEach(x=>x.classList.toggle('active',x===a)));
+const lang=$('#lang');
+lang.onclick=()=>{
+ const dest=new URL(lang.href);
+ if(active)dest.search=new URLSearchParams({tab:active,filter,dataset});
+ else dest.hash=location.hash;
+ lang.href=dest.href;
+};
+const state=new URLSearchParams(location.search);
+if(state.get('tab')==='1')show(state.get('filter')||'all');
+if(state.get('tab')==='2')measure(['loss','trace-counts'].includes(state.get('dataset'))?state.get('dataset'):'timing');
+if(state.get('tab')==='3')tab(3);
+</script>
+</html>

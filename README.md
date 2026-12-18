@@ -1,4 +1,18 @@
-# Supplementary material for cross-backend inference verification
+# PCV · Per-Case Verification
+
+PCV is a companion archive for a study of cross-backend LLM inference verification. Explore how a test request, its execution records and the accompanying files inform a release decision.
+
+## Interactive timeline
+
+[Download the repository](https://github.com/longjincf/PCV/archive/refs/heads/main.zip), extract it and open [timeline/index.html](timeline/index.html) in a browser. The viewer starts in English. Select **中文** for Simplified Chinese. Select a square in the matrix to inspect one package, or filter verdict changes and compare measurements.
+
+The GapToCUDA link opens a separate [public research overview](timeline/gtc/index.html). Both views run offline. GitHub displays HTML source in its file viewer.
+
+**中文入口**　下载并解压仓库后，打开 [中文版时间线](timeline/zh.html)。点击矩阵中的方格查看单条记录，或选择 [GapToCUDA 公开概览](timeline/gtc/zh.html) 浏览研究阶段。
+
+## Reproducing the archived checks
+
+For the exact original supplement, use [v1.0](https://github.com/longjincf/PCV/tree/v1.0). The CSV files and verification script on this branch match that release.
 
 Run python check.py with Python 3.8 or later. No network connection, GPU, third-party package, or private repository is needed. Keep the CSV files in their original order.
 
