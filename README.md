@@ -1,14 +1,16 @@
 # PCV · Per-Case Verification
 
-PCV is a companion archive for a study of cross-backend LLM inference verification. Explore how a test request, its execution records and the accompanying files inform a release decision.
+**[Open the interactive timeline ↗](https://longjincf.github.io/PCV/)** · [GapToCUDA public overview](https://longjincf.github.io/PCV/gtc/)
 
-## Interactive timeline
+The timeline opens in English. Select **中文** in the top navigation to switch to Simplified Chinese. No installation or sign-in is required.
 
-[Download the repository](https://github.com/longjincf/PCV/archive/refs/heads/main.zip), extract it and open [timeline/index.html](timeline/index.html) in a browser. The viewer starts in English. Select **中文** for Simplified Chinese. Select a square in the matrix to inspect one package, or filter verdict changes and compare measurements.
+[在线浏览 PCV 时间线](https://longjincf.github.io/PCV/)　首页默认显示英文，点击右上角的 **中文** 即可切换。GapToCUDA 链接只打开项目公开概览。
 
-The GapToCUDA link opens a separate [public research overview](timeline/gtc/index.html). Both views run offline. GitHub displays HTML source in its file viewer.
+PCV is a companion archive for a study of cross-backend LLM inference verification. Select a square in the matrix to inspect one package, filter verdict changes, or compare measurements.
 
-**中文入口**　下载并解压仓库后，打开 [中文版时间线](timeline/zh.html)。点击矩阵中的方格查看单条记录，或选择 [GapToCUDA 公开概览](timeline/gtc/zh.html) 浏览研究阶段。
+## Offline viewing
+
+[Download the repository](https://github.com/longjincf/PCV/archive/refs/heads/main.zip), extract it and open `timeline/index.html` in a browser. Keep the timeline directory together for offline navigation between languages and projects.
 
 ## Reproducing the archived checks
 
